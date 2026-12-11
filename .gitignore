@@ -23,3 +23,8 @@ VolumioTV/config.js
 .DS_Store
 *.swp
 *.log
+
+# Site build + test artifacts
+_site/
+.pytest_cache/
+site/__pycache__/
