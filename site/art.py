@@ -113,81 +113,235 @@ def _mac(x: float, y: float, w: float, h: float) -> str:
     )
 
 
-# --- Hero: the pry ---------------------------------------------------------------------------
+# --- Hero: pry it open -----------------------------------------------------------------------
 
-def hero(model: str, *, narrow: bool = False) -> str:
-    """A sealed Samsung TV on the desk; a spudger pry tool lifts a corner panel and the owner's
-    own app (Volumio) lights up inside. A thin sdb link runs from a laptop to the set, a pulse
-    traveling along it, tagged with the debug port. Everything shows lit by default; on play the
-    panel pries open, the glow comes up and the pulse runs once."""
-    if narrow:
-        w, h = 440, 440
-        body = (
-            f'<rect class="bg" width="{w}" height="{h}"/>'
-            f'<g transform="translate(70 36)">{_tv(0, 0, 300, 180, pid="hn", glow=True, screen=_hero_screen(300, 180))}</g>'
-            + _pry(292, 60)
-            + f'<g transform="translate(150 300)">{_mac(0, 0, 150, 92)}</g>'
-            + _link(150, 332, 220, 150, "hn")
-            + f'<g class="tag" transform="translate(236 258)">{_chip("sdb :26101", 110)}</g>'
-            + f'<text class="mono dim" x="220" y="418" text-anchor="middle">{escape(model)} · Tizen 9</text>'
-        )
-        return svg(w, h, "hero narrow", "heron", f"Spudger prying open a {model}", _HERO_DESC, body)
-    w, h = 1000, 400
-    body = (
-        f'<rect class="bg" width="{w}" height="{h}"/>'
-        f'<g transform="translate(96 150)">{_mac(0, 0, 150, 92)}</g>'
-        + _link(246, 182, 560, 150, "hw")
-        + f'<g class="tag" transform="translate(352 120)">{_chip("sdb connect :26101", 170)}</g>'
-        + f'<g transform="translate(560 54)">{_tv(0, 0, 360, 216, pid="hw", glow=True, screen=_hero_screen(360, 216))}</g>'
-        + _pry(912, 84)
-        + f'<text class="mono dim" x="740" y="340" text-anchor="middle">{escape(model)} · Tizen 9 · armv7</text>'
+# One shared timeline. site.js begins every SMIL in the scene at once and seeks to 0; the stagger
+# lives in each step's keyTimes, so the whole hero is choreographed from a single play(). Every
+# element's base attributes are its final frame, so reduced motion, no JavaScript, Pause, print and
+# the still render all show the finished picture: the set open, signed, linked, the app playing.
+HERO_T = "3.4s"
+_EASE = "0.3 0 0.2 1"
+
+
+def _hk(attr: str, values: str, keytimes: str, *, splines: str = "", tag: str = "animate", extra: str = "") -> str:
+    """A keyframed step on the hero timeline. With splines it eases; without, it holds and cuts."""
+    mode = f'calcMode="spline" keySplines="{splines}"' if splines else 'calcMode="linear"'
+    return (
+        f'<{tag} begin="indefinite" attributeName="{attr}" values="{values}" '
+        f'keyTimes="{keytimes}" dur="{HERO_T}" {mode} fill="freeze" {extra}/>'
     )
-    return svg(w, h, "hero wide", "herow", f"Spudger prying open a {model}", _HERO_DESC, body)
+
+
+def _tv2(pid: str, w: float, h: float, screen: str) -> str:
+    """The hero set: a deep bezel with a lit inner edge, a stand and foot, a soft screen glow that
+    comes up as it opens, and the screen markup clipped inside. Drawn from 0,0."""
+    bw = 12  # bezel width
+    sx, sy, sw, sh = bw, bw, w - 2 * bw, h - 2 * bw
+    cx = w / 2
+    return (
+        f'<g class="set">'
+        # stand + foot, behind the bezel
+        f'<rect class="stand" x="{cx - 17:.0f}" y="{h - 2:.0f}" width="34" height="26" rx="3"/>'
+        f'<path class="foot" d="M{cx - 58:.0f} {h + 22:.0f} h116 l12 14 h-140 z"/>'
+        # the panel glow, low by default, comes up on open
+        f'<rect class="panelglow" x="{sx - 4:.0f}" y="{sy - 4:.0f}" width="{sw + 8:.0f}" height="{sh + 8:.0f}" rx="6">'
+        f'{_hk("opacity", "0;0;0.55;0.55", "0;0.2;0.46;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")}</rect>'
+        # bezel, then a lit inner edge for depth
+        f'<rect class="bezel" x="0" y="0" width="{w}" height="{h}" rx="12"/>'
+        f'<rect class="bezlip" x="4" y="4" width="{w - 8:.0f}" height="{h - 8:.0f}" rx="9"/>'
+        # the screen
+        f'<g clip-path="inset({bw}px round 5px)"><g transform="translate({sx} {sy})">{screen}</g></g>'
+        f'<rect class="bezedge" x="{sx - 1:.0f}" y="{sy - 1:.0f}" width="{sw + 2:.0f}" height="{sh + 2:.0f}" rx="4"/>'
+        f'</g>'
+    )
+
+
+def _screen(pid: str, w: float, h: float) -> str:
+    """Inside the panel: a thin developer-mode bar that lights as the set opens, then VolumioTV
+    blooming in — the album mark, a growing progress bar, a now-playing label and a short queue."""
+    discx, discy, r = w * 0.27, h * 0.5, min(w, h) * 0.2
+    barx, bary, barw = w * 0.46, h * 0.5, w * 0.42
+    # developer-mode bar across the top: dim by default, copper when the set is opened
+    dev = (
+        f'<g class="devbar">'
+        f'<rect class="devtrack" x="0" y="0" width="{w}" height="22"/>'
+        f'<circle class="devdot" cx="16" cy="11" r="4">'
+        f'{_hk("opacity", "0.2;0.2;1;1", "0;0.28;0.44;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")}</circle>'
+        f'<text class="devlabel" x="30" y="15">Developer mode</text>'
+        f'<text class="devlabel on" x="{w - 12:.0f}" y="15" text-anchor="end">ON'
+        f'{_hk("opacity", "0;0;1;1", "0;0.3;0.46;1")}</text></g>'
+    )
+    # VolumioTV, blooming after the set opens
+    app = (
+        f'<g class="volapp">'
+        f'{_hk("opacity", "0;0;1;1", "0;0.6;0.78;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")}'
+        f'<g class="voldiscg" transform="translate({discx:.0f} {discy:.0f})">'
+        f'<g>{_hk("transform", "0;0;1.08;1;1", "0;0.6;0.74;0.82;1", tag="animateTransform", extra="type=\"scale\"", splines=f"0 0 1 1;0.2 0.8 0.3 1.2;{_EASE};0 0 1 1")}'
+        f'<circle class="voldisc" cx="0" cy="0" r="{r:.0f}"/>'
+        f'<circle class="volhole" cx="0" cy="0" r="{r * 0.26:.0f}"/>'
+        f'<path class="volplay" d="M{-r * 0.16:.0f} {-r * 0.4:.0f} l{r * 0.6:.0f} {r * 0.4:.0f} l{-r * 0.6:.0f} {r * 0.4:.0f} z"/></g></g>'
+        # now-playing progress bar, fills on play
+        f'<rect class="volbar" x="{barx:.0f}" y="{bary:.0f}" width="{barw:.0f}" height="6" rx="3"/>'
+        f'<rect class="volbar on" x="{barx:.0f}" y="{bary:.0f}" width="{barw * 0.34:.0f}" height="6" rx="3">'
+        f'{_hk("width", f"0;0;{barw * 0.34:.0f};{barw * 0.34:.0f}", "0;0.72;0.95;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")}</rect>'
+        f'<text class="vollabel" x="{barx:.0f}" y="{bary - 12:.0f}">Now playing</text>'
+        f'<text class="volname" x="{barx:.0f}" y="{bary + 30:.0f}">VolumioTV · your app</text>'
+        # a short queue, for body
+        + "".join(
+            f'<rect class="volq" x="{barx:.0f}" y="{bary + 44 + i * 12:.0f}" width="{barw * (0.9 - i * 0.18):.0f}" height="4" rx="2"/>'
+            for i in range(3)
+        )
+        + f'</g>'
+    )
+    return f'<rect class="screenbg" x="0" y="0" width="{w}" height="{h}"/>{dev}{app}'
+
+
+def _seam(pid: str, height: float) -> str:
+    """The pry: a seam of copper light drawn up the opening edge of the panel as the tool levers."""
+    d = f"M0 {height:.0f} L0 0"
+    rev = _hk("stroke-dashoffset", "100;100;0;0", "0;0.12;0.34;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")
+    return (
+        f'<g class="seamg">'
+        f'<path class="seamglow" d="{d}" pathLength="100" stroke-dasharray="100">{rev}</path>'
+        f'<path class="seam" d="{d}" pathLength="100" stroke-dasharray="100">'
+        f'{_hk("stroke-dashoffset", "100;100;0;0", "0;0.12;0.34;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")}</path></g>'
+    )
+
+
+def _tool(pid: str) -> str:
+    """The spudger: a flat nylon pry with a copper tip. It slides in from the left, then levers the
+    seam. The tip rests at 0,0 (the top of the seam). Final frame: landed, levered."""
+    blade = (
+        f'<path class="tool" d="M2 2 L52 -12 L96 -22 L100 -14 L58 2 L6 12 Z"/>'
+        f'<path class="tooltip" d="M2 2 L18 -2 L20 4 L6 10 Z"/>'
+        f'<rect class="toolgrip" x="92" y="-30" width="54" height="20" rx="10"/>'
+    )
+    lever = _hk("transform", "-8;-8;2;0;0", "0;0.16;0.26;0.32;1", tag="animateTransform", extra="type=\"rotate\"", splines=f"0 0 1 1;{_EASE};{_EASE};0 0 1 1")
+    slide = _hk("transform", "-150 -34;-150 -34;0 0;0 0", "0;0.02;0.2;1", tag="animateTransform", extra="type=\"translate\"", splines=f"0 0 1 1;{_EASE};0 0 1 1")
+    return f'<g class="toolslide">{slide}<g class="toollever">{lever}{blade}</g></g>'
+
+
+def _cert(pid: str) -> str:
+    """The Samsung certificate: a small copper seal that stamps in once the set is open — the app is
+    signed, not jailbroken. Centered at 0,0."""
+    inner = (
+        f'<circle class="certring" cx="0" cy="0" r="17"/>'
+        f'<circle class="certring in" cx="0" cy="0" r="11"/>'
+        f'<path class="certkey" d="M-6 0 L-2 5 L7 -6" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    )
+    pop = _hk("transform", "scale(0);scale(0);scale(1.18);scale(1);scale(1)", "0;0.26;0.36;0.42;1", tag="animateTransform", extra="type=\"scale\"", splines=f"0 0 1 1;0.2 0.8 0.3 1.2;{_EASE};0 0 1 1")
+    return (
+        f'<g class="certg"><g class="certpop">{pop}{inner}</g>'
+        f'<text class="certlabel" x="0" y="34" text-anchor="middle">signed</text></g>'
+    )
+
+
+def _laptop(pid: str, w: float, h: float) -> str:
+    """The developer's laptop, head-on, its terminal showing the sdb handshake. The connected line
+    lights as the link reaches the set. Drawn from 0,0."""
+    sw, sh = w - 16, h - 16
+    line2 = (
+        f'<circle class="okdot" cx="14" cy="{sh * 0.62:.0f}" r="3.5">'
+        f'{_hk("opacity", "0;0;1;1", "0;0.48;0.56;1")}</circle>'
+        f'<text class="cmd ok" x="24" y="{sh * 0.62 + 4:.0f}">connected'
+        f'{_hk("opacity", "0;0;1;1", "0;0.48;0.56;1")}</text>'
+    )
+    return (
+        f'<g class="laptop"><rect class="macbody" x="0" y="0" width="{w}" height="{h}" rx="7"/>'
+        f'<rect class="termwin" x="8" y="8" width="{sw}" height="{sh}" rx="3"/>'
+        f'<text class="cmd" x="16" y="{sh * 0.34:.0f}">$ sdb connect</text>'
+        f'{line2}'
+        f'<path class="macbase" d="M-9 {h + 3:.0f} h{w + 18:.0f} l7 9 h-{w + 32:.0f} z"/></g>'
+    )
+
+
+def _sdblink(pid: str, d: str, port: tuple[float, float]) -> str:
+    """The sdb link drawing from the laptop to the set, and the .wgt package riding it in. Path and
+    packet live in root coordinates so the packet can follow the path. Final frame: linked, delivered."""
+    px, py = port
+    draw = _hk("stroke-dashoffset", "100;100;0;0", "0;0.26;0.5;1", splines=f"0 0 1 1;{_EASE};0 0 1 1")
+    motion = (
+        f'<animateMotion begin="indefinite" dur="{HERO_T}" fill="freeze" keyPoints="0;0;1;1" '
+        f'keyTimes="0;0.5;0.72;1" calcMode="linear"><mpath href="#{pid}-link"/></animateMotion>'
+    )
+    pkt = (
+        f'<g class="pkt"><rect x="-19" y="-11" width="38" height="22" rx="5"/>'
+        f'<text x="0" y="4" text-anchor="middle">wgt</text>{motion}'
+        f'{_hk("opacity", "0;0;1;1;0;0", "0;0.49;0.52;0.69;0.73;1")}</g>'
+    )
+    return (
+        f'<path id="{pid}-link" class="sdb" d="{d}" pathLength="100" stroke-dasharray="100">{draw}</path>'
+        f'<circle class="port" cx="{px:.0f}" cy="{py:.0f}" r="4.5"/>{pkt}'
+    )
+
+
+def _ticks(pid: str, items: list[tuple[float, str]], y: float, starts: list[str]) -> str:
+    """A thin baseline of lit steps — developer mode, link, sideload — coming up in order."""
+    out = []
+    for (x, label), t0 in zip(items, starts):
+        out.append(
+            f'<g class="tick"><circle class="tickring" cx="{x:.0f}" cy="{y:.0f}" r="5"/>'
+            f'<circle class="tickdot" cx="{x:.0f}" cy="{y:.0f}" r="3">'
+            f'{_hk("opacity", "0;0;1;1", f"0;{t0};{float(t0) + 0.08:.2f};1")}</circle>'
+            f'<text class="ticklabel" x="{x + 12:.0f}" y="{y + 4:.0f}">{escape(label)}</text></g>'
+        )
+    return "".join(out)
 
 
 _HERO_DESC = (
-    "A laptop links to a Samsung TV over sdb on port 26101; a nylon spudger lifts a corner of the "
-    "sealed set and the owner's own Volumio app lights up on the screen."
+    "A nylon spudger levers a seam of copper light up the edge of a sealed Samsung TV; a laptop "
+    "links to it over sdb, a signed .wgt package rides the link in, and the owner's own VolumioTV "
+    "app blooms on the screen — developer mode, signing and sideload all without root."
 )
 
 
-def _hero_screen(w: float, h: float) -> str:
-    cx, cy = w * 0.5, h * 0.46
-    return (
-        f'<rect class="screenbg" x="6" y="6" width="{w - 12}" height="{h - 12}"/>'
-        + _volumio(cx, cy, h * 0.2)
-        + f'<rect class="volbar" x="{w * 0.2:.0f}" y="{h * 0.76:.0f}" width="{w * 0.6:.0f}" height="5" rx="2.5"/>'
-        + f'<rect class="volbar on" x="{w * 0.2:.0f}" y="{h * 0.76:.0f}" width="{w * 0.33:.0f}" height="5" rx="2.5"/>'
-        + f'<text class="vollabel" x="{cx:.0f}" y="{h * 0.9:.0f}" text-anchor="middle">VolumioTV</text>'
+def hero(model: str, *, narrow: bool = False) -> str:
+    """Pry it open: a sealed Samsung set, levered along a copper seam with the sanctioned tools,
+    signed with a Samsung certificate, linked over sdb, and running the owner's own app — the whole
+    story in one move. Holds its final (open, signed, playing) frame when it isn't playing."""
+    if narrow:
+        w, h = 440, 462
+        tv_w, tv_h = 360, 214
+        tvx, tvy = 40, 24
+        bw = 12
+        screen = _screen("hn", tv_w - 2 * bw, tv_h - 2 * bw)
+        port = (tvx + 150, tvy + tv_h + 18)
+        link = f"M118 352 C 150 320 150 250 {port[0]:.0f} {port[1]:.0f}"
+        body = (
+            f'<rect class="bg" width="{w}" height="{h}"/>'
+            f'<ellipse class="halo" cx="{tvx + tv_w / 2:.0f}" cy="{tvy + tv_h / 2:.0f}" rx="210" ry="150"/>'
+            f'<ellipse class="shadow" cx="{tvx + tv_w / 2:.0f}" cy="{tvy + tv_h + 40:.0f}" rx="150" ry="14"/>'
+            f'<g transform="translate({tvx} {tvy})">{_tv2("hn", tv_w, tv_h, screen)}</g>'
+            f'<g transform="translate({tvx + bw} {tvy + bw})">{_seam("hn", tv_h - 2 * bw)}</g>'
+            f'<g transform="translate({tvx + bw} {tvy + bw})">{_tool("hn")}</g>'
+            f'<g transform="translate({tvx + 48} {tvy + 44})">{_cert("hn")}</g>'
+            f'<g transform="translate(40 352)">{_laptop("hn", 156, 96)}</g>'
+            + _sdblink("hn", link, port)
+            + f'<text class="mono dim" x="16" y="18">{escape(model)} · Tizen 9</text>'
+        )
+        return svg(w, h, "hero narrow", "heron", f"Spudger prying open a {model}", _HERO_DESC, body)
+
+    w, h = 1040, 430
+    tv_w, tv_h = 400, 250
+    tvx, tvy = 506, 54
+    bw = 12
+    screen = _screen("hw", tv_w - 2 * bw, tv_h - 2 * bw)
+    port = (tvx + bw, tvy + tv_h - 24)
+    link = f"M186 300 C 320 296 384 {port[1]:.0f} {port[0]:.0f} {port[1]:.0f}"
+    body = (
+        f'<rect class="bg" width="{w}" height="{h}"/>'
+        f'<ellipse class="halo" cx="{tvx + tv_w / 2:.0f}" cy="{tvy + tv_h / 2:.0f}" rx="300" ry="190"/>'
+        f'<ellipse class="shadow" cx="{tvx + tv_w / 2:.0f}" cy="{tvy + tv_h + 40:.0f}" rx="180" ry="16"/>'
+        f'<g transform="translate({tvx} {tvy})">{_tv2("hw", tv_w, tv_h, screen)}</g>'
+        f'<g transform="translate({tvx + bw} {tvy + bw})">{_seam("hw", tv_h - 2 * bw)}</g>'
+        f'<g transform="translate({tvx + bw} {tvy + bw})">{_tool("hw")}</g>'
+        f'<g transform="translate({tvx + 46} {tvy + 44})">{_cert("hw")}</g>'
+        f'<g transform="translate(78 250)">{_laptop("hw", 190, 116)}</g>'
+        + _sdblink("hw", link, port)
+        + _ticks("hw", [(360, "developer mode"), (560, "sdb connect"), (760, "sideload")], 404, ["0.3", "0.5", "0.72"])
+        + f'<text class="mono dim" x="24" y="34">{escape(model)} · Tizen 9 · armv7</text>'
     )
-
-
-def _pry(x: float, y: float) -> str:
-    """The spudger tool nudging a lifted corner panel; the panel is up by default, drops in on play."""
-    return (
-        f'<g class="pry" transform="translate({x} {y})">'
-        f'<g class="lid"><path class="lidface" d="M0 0 l64 -22 l10 26 l-64 22 z"/>'
-        f'{anim("transform", "16;0", "0.9s", "pry", tag="animateTransform", extra=ROTATE)}</g>'
-        f'<path class="tool" d="M58 -40 l40 -16 l8 12 l-38 20 z"/>'
-        f'<circle class="toolgrip" cx="104" cy="-50" r="7"/></g>'
-    )
-
-
-def _link(x1: float, y1: float, x2: float, y2: float, pid: str) -> str:
-    """A thin sdb link with a pulse that runs along it once."""
-    return (
-        f'<g class="linkg"><path id="{pid}-link" class="link" d="M{x1} {y1} C{(x1 + x2) / 2:.0f} {y1 - 30:.0f} {(x1 + x2) / 2:.0f} {y2 - 30:.0f} {x2} {y2}"/>'
-        f'<circle class="pulse" r="5" cx="{x1}" cy="{y1}">'
-        f'<animateMotion begin="indefinite" dur="1.3s" fill="freeze" rotate="auto"><mpath href="#{pid}-link"/></animateMotion>'
-        f'{anim("opacity", "1;1;0", "1.3s", pid + "p")}</circle></g>'
-    )
-
-
-def _chip(label: str, w: float) -> str:
-    return (
-        f'<rect class="chip" x="0" y="0" width="{w}" height="26" rx="13"/>'
-        f'<text class="mono" x="{w / 2:.0f}" y="17" text-anchor="middle">{escape(label)}</text>'
-    )
+    return svg(w, h, "hero wide", "herow", f"Spudger prying open a {model}", _HERO_DESC, body)
 
 
 # --- The sdb link: broken server vs plain server ---------------------------------------------

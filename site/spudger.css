@@ -45,32 +45,68 @@
 .art .bg{fill:transparent}
 .art .shadow{fill:#000;opacity:.13}
 
-/* Laptop */
+/* Laptop + its terminal (the sdb handshake in the hero) */
 .art .macbody{fill:#2b2824}
 .art .macscreen{fill:#0f1a15}
 .art .macbase{fill:#201d1a}
+.art .termwin{fill:#0f1a15}
+.art .cmd.ok,.art .okdot{fill:var(--accent)}
 
-/* Television + the owner's app lit inside it */
-.art .tv{fill:#211e1b}
+/* Hero: the set, pried open. Devices are a fixed dark so a TV reads as a TV in both themes;
+   copper is the one accent. The soft glows sit behind the panel and behind the whole set. */
 .art .bezel{fill:#2b2824}
+.art .bezlip{fill:none;stroke:#3b352f;stroke-width:2}
+.art .bezedge{fill:none;stroke:#000;opacity:.45}
+.art .stand{fill:#201d1a}
+.art .foot{fill:#201d1a}
 .art .screenbg{fill:#0f1a15}
-.art .tvfoot{fill:#201d1a}
-.art .glow{fill:var(--accent);opacity:.18;filter:blur(6px)}
+.art .panelglow{fill:var(--accent);opacity:.4;filter:blur(14px)}
+.art .halo{fill:var(--accent);opacity:.08;filter:blur(36px)}
+
+/* Developer-mode bar across the screen top: dim, then copper as the set opens */
+.art .devtrack{fill:#13201a}
+.art .devdot{fill:var(--accent)}
+.art .devlabel{font-family:var(--mono);font-size:11px;fill:#6f8378}
+.art .devlabel.on{fill:var(--accent)}
+
+/* VolumioTV, the app lit on the screen */
 .art .voldisc{fill:none;stroke:var(--accent);stroke-width:4}
 .art .volhole{fill:#0f1a15;stroke:var(--accent);stroke-width:2}
 .art .volplay{fill:var(--accent)}
-.art .volbar{fill:#2c3a33}
+.art .volbar{fill:#243029}
 .art .volbar.on{fill:var(--accent)}
-.art .vollabel{font-family:var(--mono);font-size:12px;fill:#9fc7b5}
+.art .vollabel{font-family:var(--mono);font-size:11px;fill:#9fc7b5}
+.art .volname{font-family:var(--mono);font-size:12px;fill:#cfe6da}
+.art .volq{fill:#243029}
 
-/* The spudger pry tool lifting a panel */
-.art .lidface{fill:#312c27;stroke:var(--accent);stroke-width:1.5}
-.art .tool{fill:var(--accent)}
-.art .toolgrip{fill:var(--accent-ink)}
+/* The pry: a seam of copper light up the opening edge */
+.art .seam{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.art .seamglow{fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round;opacity:.35;filter:blur(4px)}
 
-/* The sdb link and its one-shot pulse */
-.art .link,.art .linkg path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:4 5}
-.art .pulse{fill:var(--accent)}
+/* The spudger: a graphite nylon pry with a copper tip */
+.art .tool{fill:#7c746a}
+.art .tooltip{fill:var(--accent)}
+.art .toolgrip{fill:#5f584e}
+
+/* The Samsung certificate seal — signed, not jailbroken */
+.art .certring{fill:none;stroke:var(--accent);stroke-width:2.4}
+.art .certring.in{stroke-width:1.4;opacity:.65}
+.art .certkey{fill:none;stroke:var(--accent)}
+.art .certlabel{font-family:var(--mono);font-size:10px;fill:var(--accent-ink)}
+
+/* The sdb link and the signed .wgt it carries in */
+.art .sdb{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
+.art .port{fill:var(--accent)}
+.art .pkt{opacity:0}
+.art .pkt rect{fill:var(--accent)}
+.art .pkt text{font-family:var(--mono);font-size:11px;font-weight:600;fill:#241a12}
+
+/* The thin baseline of lit steps under the hero */
+.art .tickring{fill:none;stroke:var(--rule);stroke-width:1.5}
+.art .tickdot{fill:var(--accent)}
+.art .ticklabel{font-family:var(--mono);font-size:11px;fill:var(--ink2)}
+
+/* The sdb link elsewhere (the connect scene) */
 .art .flow{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
 
 /* Terminal / server boxes (the sdb root-cause scene) */
