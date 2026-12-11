@@ -1,0 +1,118 @@
+/* Spudger's own accent and the few layout pieces the shared stylesheet doesn't cover.
+   One accent per project (ry-ops house rule): a warm copper, for a pry tool. No animation
+   lives here — motion is in the SVG (begin="indefinite") and in the shared .scene.play rules. */
+:root{
+  --accent:light-dark(#c15a24,#f0924e);
+  --accent-ink:light-dark(#9c4414,#f2a566);
+}
+
+/* Tool reference list (the three scripts) */
+.reference{list-style:none;margin:2rem 0 0;padding:0;display:grid;gap:1rem}
+.reference>li{border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;background:var(--panel)}
+.reference h3{margin:0 0 .35rem;font-size:1.05rem}
+.reference h3 code{font-size:1em;background:none;padding:0;color:var(--accent-ink)}
+.reference p{margin:.2rem 0;color:var(--ink2)}
+.reference .src{margin-top:.5rem;font-size:.9rem}
+.reference .src a{color:var(--accent-ink)}
+
+/* Shipped ticks on the roadmap */
+.ticks{list-style:none;margin:1rem 0 1.5rem;padding:0;display:grid;gap:.5rem}
+.ticks li{position:relative;padding-left:1.8rem;color:var(--ink2)}
+.ticks li::before{content:"";position:absolute;left:0;top:.15em;width:1.1rem;height:1.1rem;
+  border-radius:50%;background:var(--accent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center/70% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center/70% no-repeat}
+
+/* Ethics chips: what I do / what I don't */
+.ethos{display:grid;gap:1.5rem;margin-top:1.5rem}
+@media (min-width:720px){.ethos{grid-template-columns:1fr 1fr}}
+.chips{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.chips li{padding:.4rem .8rem;border-radius:999px;font-size:.92rem;font-weight:500;
+  border:1px solid var(--line);color:var(--ink2)}
+.chips.do li{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent-ink)}
+.chips.dont li{opacity:.9}
+.chips.dont li::before{content:"\00d7\00a0";font-weight:700;color:var(--stone)}
+
+/* README Status list */
+.statuslist{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.55rem}
+.statuslist li{padding-left:.2rem;color:var(--ink2)}
+
+/* --- Scene element styling -------------------------------------------------------------------
+   The SVG scenes (site/art.py) are drawn with class names; this is their paint. Devices are a
+   fixed dark so a TV reads as a TV in both themes; everything else rides the shared tokens. No
+   animation lives here — motion is the SMIL in the SVG, gated by .scene.play. */
+.art .bg{fill:transparent}
+.art .shadow{fill:#000;opacity:.13}
+
+/* Laptop */
+.art .macbody{fill:#2b2824}
+.art .macscreen{fill:#0f1a15}
+.art .macbase{fill:#201d1a}
+
+/* Television + the owner's app lit inside it */
+.art .tv{fill:#211e1b}
+.art .bezel{fill:#2b2824}
+.art .screenbg{fill:#0f1a15}
+.art .tvfoot{fill:#201d1a}
+.art .glow{fill:var(--accent);opacity:.18;filter:blur(6px)}
+.art .voldisc{fill:none;stroke:var(--accent);stroke-width:4}
+.art .volhole{fill:#0f1a15;stroke:var(--accent);stroke-width:2}
+.art .volplay{fill:var(--accent)}
+.art .volbar{fill:#2c3a33}
+.art .volbar.on{fill:var(--accent)}
+.art .vollabel{font-family:var(--mono);font-size:12px;fill:#9fc7b5}
+
+/* The spudger pry tool lifting a panel */
+.art .lidface{fill:#312c27;stroke:var(--accent);stroke-width:1.5}
+.art .tool{fill:var(--accent)}
+.art .toolgrip{fill:var(--accent-ink)}
+
+/* The sdb link and its one-shot pulse */
+.art .link,.art .linkg path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:4 5}
+.art .pulse{fill:var(--accent)}
+.art .flow{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
+
+/* Terminal / server boxes (the sdb root-cause scene) */
+.art .server{fill:var(--panel);stroke:var(--rule);stroke-width:1.5}
+.art .server.bad{stroke:var(--stone);stroke-dasharray:4 4}
+.art .termline{font-family:var(--mono);font-size:12px;fill:var(--ink2)}
+.art .cmd{fill:var(--code,#201d1a)}
+.art .banner{fill:var(--accent-wash);stroke:var(--accent);stroke-width:1.2}
+.art .banner.bad{fill:none;stroke:var(--stone)}
+
+/* Sideload pipeline: package -> sign -> install -> launch */
+.art .pkg{fill:var(--panel);stroke:var(--rule);stroke-width:1.5}
+.art .wgt{fill:var(--accent);opacity:0}
+.art .wgt text{fill:var(--panel)}
+.art .wplabel,.art .steplabel{font-family:var(--mono);font-size:11px;fill:var(--stone)}
+.art .step{fill:none;stroke:var(--rule);stroke-width:1.5}
+.art .step.on{stroke:var(--accent)}
+.art .flow.step{fill:none}
+
+/* Access ceiling: what I can do vs what stays locked without root */
+.art .can{fill:var(--accent-ink)}
+.art .cannot{fill:var(--stone);opacity:.75}
+.art .lock{fill:none;stroke:var(--stone);stroke-width:2}
+.art .padlock{fill:var(--stone)}
+.art .barshackle{fill:none;stroke:var(--stone);stroke-width:2.4}
+.art .bars{fill:none;stroke:var(--rule);stroke-width:1.5}
+.art .bar{fill:var(--clay)}
+
+/* Roadmap trail */
+.art .gate{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.art .waypoint{fill:var(--accent);stroke:var(--panel);stroke-width:2}
+
+/* Generic scene furniture */
+.art .panel{fill:var(--panel);stroke:var(--rule);stroke-width:1.2}
+.art .card{fill:var(--panel);stroke:var(--rule);stroke-width:1.2}
+.art .item{fill:var(--ink2);font-family:var(--mono);font-size:13px}
+.art .listtitle{font-weight:600}
+.art .chip rect{fill:var(--page);stroke:var(--rule)}
+.art .chip text{font-family:var(--mono);font-size:12px;fill:var(--ink2)}
+.art .mk{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.art .mk.ok{stroke:var(--accent-ink)}
+.art .ico{fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art text.ok{fill:var(--accent-ink)}
+.art text.bad{fill:var(--stone)}
+.art .step.flow,.art .far{opacity:.55}
